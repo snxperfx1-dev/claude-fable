@@ -1,0 +1,1135 @@
+ENGINE 8.0 — TIME INTELLIGENCE ENGINE (TIE)
+Temporal Cycle Intelligence Layer for Falcon
+
+PURPOSE
+Price does not move randomly.
+Price moves inside nested time cycles.
+Every timeframe possesses:
+* an open 
+* a high 
+* a low 
+* a current price 
+These become the landmarks of that cycle.
+The purpose of Time Intelligence is to continuously know:
+* where price currently sits inside each cycle 
+* what parts of the cycle have already completed 
+* what parts of the cycle remain unfinished 
+* what is statistically likely to happen next 
+* when lower timeframe execution should occur 
+This engine sits inside LETRA and feeds all downstream engines.
+
+PHILOSOPHY
+Price lives simultaneously inside:
+
+Monthly Cycle
+↓
+Weekly Cycle
+↓
+Daily Cycle
+↓
+H4 Cycle
+↓
+H1 Cycle
+↓
+Execution
+
+Each cycle has unfinished business.
+The interaction between these cycles creates timing.
+
+CYCLE OBJECT
+Every timeframe stores:
+
+cycleOpen
+
+cycleHigh
+
+cycleLow
+
+currentPrice
+
+cycleRange
+
+distanceFromOpen
+
+distanceToHigh
+
+distanceToLow
+
+highComplete
+
+lowComplete
+
+timeElapsed
+
+timeRemaining
+
+cycleBias
+
+cycleIntegrity
+
+cycleState
+
+
+MONTHLY CYCLE OBJECT
+Stores:
+
+mnOpen
+
+mnCurrentHigh
+
+mnCurrentLow
+
+mnCurrentPrice
+
+mnRange
+
+mnElapsed
+
+mnRemaining
+
+mnHighTaken
+
+mnLowTaken
+
+mnBias
+
+mnState
+
+
+WEEKLY OBJECT
+Stores:
+
+wkOpen
+
+wkHigh
+
+wkLow
+
+wkPrice
+
+wkRange
+
+wkElapsed
+
+wkRemaining
+
+wkHighTaken
+
+wkLowTaken
+
+wkBias
+
+
+DAILY OBJECT
+Stores:
+
+dOpen
+
+dHigh
+
+dLow
+
+dPrice
+
+dRange
+
+dElapsed
+
+dRemaining
+
+dHighTaken
+
+dLowTaken
+
+dBias
+
+
+H4 OBJECT
+Stores:
+
+h4Open
+
+h4High
+
+h4Low
+
+h4Price
+
+h4Range
+
+h4Elapsed
+
+h4Remaining
+
+h4HighTaken
+
+h4LowTaken
+
+h4Bias
+
+
+H1 OBJECT
+Stores:
+
+h1Open
+
+h1High
+
+h1Low
+
+h1Price
+
+h1Range
+
+h1Elapsed
+
+h1Remaining
+
+h1HighTaken
+
+h1LowTaken
+
+h1Bias
+
+
+CYCLE STATE ENGINE
+Each cycle is classified:
+
+OPENING
+
+EXPANDING
+
+MID CYCLE
+
+HIGH COMPLETE
+
+LOW COMPLETE
+
+DUAL COMPLETE
+
+TERMINAL
+
+ROLLOVER
+
+
+CYCLE COMPLETION ENGINE
+Question:
+Has the cycle already completed its business?
+Stores:
+
+highCompleted
+
+lowCompleted
+
+completionPercent
+
+Examples:
+New H1 candle
+Neither high nor low formed.
+
+Completion = 0%
+
+
+Low formed.
+High not formed.
+
+Completion = 45%
+
+
+High and low both formed.
+
+Completion = 95%
+
+
+TIME PROBABILITY ENGINE
+Purpose:
+Estimate which side price seeks first.
+Stores:
+
+highProbability
+
+lowProbability
+
+firstTargetProbability
+
+Example:
+New H1 candle:
+
+Low first probability = 71%
+
+High first probability = 29%
+
+
+TIME ASYMMETRY ENGINE
+Question:
+Where is price relative to open?
+Stores:
+
+distanceAboveOpen
+
+distanceBelowOpen
+
+expansionRatio
+
+compressionRatio
+
+Example:
+Current H1:
+
+Open = 4380
+
+Current = 4392
+
+High = 4395
+
+Low = 4370
+
+Price near highs.
+Remaining asymmetry below.
+Thus:
+
+Low-side completion probability rises.
+
+
+H1 TIMING ENGINE
+Purpose:
+Execution timing.
+Question:
+Where inside the H1 cycle are we?
+Stores:
+
+minutesElapsed
+
+minutesRemaining
+
+highDone
+
+lowDone
+
+timingBias
+
+Outputs:
+
+HIGH FIRST
+
+LOW FIRST
+
+BALANCED
+
+COMPLETION PHASE
+
+
+H4 TIMING ENGINE
+Same structure.
+Purpose:
+Provide execution context.
+
+CYCLE STACK ENGINE
+Combines:
+
+Monthly
+
+Weekly
+
+Daily
+
+H4
+
+H1
+
+Produces:
+
+cycleAlignment
+
+
+Example:
+Monthly:
+Seeking highs.
+Weekly:
+Seeking highs.
+Daily:
+Seeking highs.
+H4:
+Seeking lows.
+H1:
+Seeking lows.
+Output:
+
+Short-term retracement inside long-term expansion.
+
+
+TIME ALIGNMENT ENGINE
+Measures agreement:
+
+mnBias
+
+wkBias
+
+dBias
+
+h4Bias
+
+h1Bias
+
+Outputs:
+
+timeAlignmentPercent
+
+
+TIME CONFLICT ENGINE
+Measures disagreement.
+Example:
+Monthly expanding.
+Weekly expanding.
+Daily expanding.
+H4 reversing.
+H1 reversing.
+Output:
+
+Execution conflict.
+
+Retracement likely.
+
+
+TIME STORY ENGINE
+Outputs:
+
+Monthly cycle still seeks highs.
+
+Weekly cycle unfinished.
+
+Daily low already delivered.
+
+H4 low remains open.
+
+Current H1 opened 17 minutes ago.
+
+Low-side completion probability 74%.
+
+Likely sequence:
+
+H1 low
+↓
+H4 expansion resumes
+↓
+Daily high continuation
+
+
+H1 EXECUTION TIMING ENGINE
+Purpose:
+Find precise timing.
+Question:
+Has the H1 candle completed both sides?
+Stores:
+
+h1LowCaptured
+
+h1HighCaptured
+
+timeRemaining
+
+cycleCompletion
+
+Example:
+Current hour:
+Open:
+4380
+Low:
+not formed
+High:
+formed
+Current:
+4391
+Output:
+
+Low remains incomplete.
+
+Probability favors low-side sweep before expansion.
+
+
+H4 EXECUTION TIMING ENGINE
+Purpose:
+Determine whether H1 movement is merely internal.
+Outputs:
+
+H1 low likely.
+
+H4 expansion remains dominant.
+
+
+TEMPORAL SEQUENCE ENGINE
+Predicts:
+Likely order.
+Example:
+
+Current H1:
+
+High completed.
+
+Low incomplete.
+
+↓
+Low sweep expected.
+
+↓
+H4 continuation.
+
+↓
+Daily objective resumes.
+
+
+TEMPORAL PATH ENGINE
+Produces:
+
+path1Probability
+
+path2Probability
+
+path3Probability
+
+Example:
+
+Path 1
+
+H1 low
+↓
+H4 continuation
+↓
+Daily highs
+
+72%
+
+----------
+
+Path 2
+
+Immediate continuation
+
+18%
+
+----------
+
+Path 3
+
+Full H4 reversal
+
+10%
+
+
+TIME INTELLIGENCE PANEL
+MONTHLY
+Seeking highs
+63%
+
+WEEKLY
+Seeking highs
+71%
+
+DAILY
+Low complete
+High unfinished
+
+H4
+Expansion active
+
+H1
+Low incomplete
+
+ALIGNMENT
+84%
+
+SHORT TERM
+Low sweep likely
+74%
+
+LONG TERM
+Continuation
+
+LIKELY SEQUENCE
+
+H1 low
+↓
+H4 continuation
+↓
+Daily highs
+↓
+Weekly objective
+
+
+DOWNSTREAM FEED
+Feeds:
+Wave Engine
+Execution Engine
+Energy Resolution Framework
+Invisible Network
+Master Senseei
+
+CORE AXIOM
+Price is not only moving through structure.
+Price is moving through time.
+Structure determines where.
+Time determines when.
+The interaction between Monthly, Weekly, Daily, H4 and H1 cycles creates the temporal intelligence necessary for precision execution. This engine becomes the timing layer of LETRA.
+
+
+
+ENGINE 8.1 — TEMPORAL COMPLETION INTELLIGENCE
+The real question becomes:
+What still needs to happen inside this cycle?
+Example:
+Current H1:
+
+Open = 4380
+
+Current = 4390
+
+High = 4392
+
+Low = 4380
+
+Suppose:
+* High already extended 12 points. 
+* Hour only 8 minutes old. 
+The engine might say:
+
+H1 cycle incomplete.
+
+Low-side probability = 73%
+
+Likely sequence:
+
+Sweep H1 low
+↓
+Resume H4 continuation
+↓
+Attack Daily objective
+
+Not because of structure.
+Because the cycle itself remains incomplete.
+
+MULTI-CYCLE NESTING
+Imagine:
+Monthly
+Still seeks highs.
+Weekly
+Still seeks highs.
+Daily
+Still seeks highs.
+H4
+Currently correcting.
+H1
+Needs low sweep.
+Then the story becomes:
+
+H1 low
+↓
+H4 resumes
+↓
+Daily continuation
+↓
+Weekly continuation
+↓
+Monthly continuation
+
+Execution timing becomes much cleaner.
+
+THE REALLY INTERESTING PART
+Suppose:
+H1 has already completed both sides.
+H4 has completed both sides.
+Daily has completed both sides.
+Weekly has completed highs.
+Monthly remains unfinished.
+Then the engine can classify:
+
+TERMINAL
+
+ROLLOVER
+
+NEW CYCLE LIKELY
+
+
+ENGINE 8.2 — TIME ASYMMETRY
+Cycles aren't balanced.
+Some candles make:
+
+High first
+↓
+Low later
+
+Others:
+
+Low first
+↓
+High later
+
+Over enough samples, the engine can learn:
+
+Hour 08:00
+
+Low-first = 74%
+
+Hour 13:00
+
+High-first = 68%
+
+London Open
+
+Expansion bias = bullish
+
+NY Open
+
+Mean reversion bias
+
+
+ENGINE 8.3 — TEMPORAL MEMORY
+Store:
+
+Hour statistics
+
+Session statistics
+
+Day-of-week statistics
+
+Monthly statistics
+
+Expansion completion statistics
+
+Eventually producing:
+
+Expected H1 low completion = 18 min
+
+Expected H4 completion = 3 hours
+
+Expected Daily completion = 11 hours
+
+
+ENGINE 8.4 — TIME ATTRACTOR ENGINE
+Just as unresolved energy creates attractors,
+unfinished cycles create temporal attractors.
+Instead of:
+
+Price attracted to 4380
+
+you also have:
+
+Price attracted to completing H1 low.
+
+These are two different attractors:
+Spatial attractor
+Where?
+Temporal attractor
+When?
+
+THE FULL V71 STACK STARTS LOOKING LIKE
+
+Price
+
+↓
+
+Wave Engine
+
+↓
+
+Energy Dissipation Engine
+
+↓
+
+Resolution Engine
+
+↓
+
+Energy Attractor Engine
+
+↓
+
+Invisible Network
+
+↓
+
+Time Intelligence Engine
+
+↓
+
+Temporal Completion Engine
+
+↓
+
+Time Attractor Engine
+
+↓
+
+Master Senseei
+
+↓
+
+Trader
+
+
+And the really interesting part is that none of these engines are violating the philosophy you've built.
+Everything still revolves around:
+* Expansion 
+* Dissipation 
+* Resolution 
+* Attraction 
+except now there are two dimensions:
+Spatial intelligence
+(Where price wants to go)
+and
+Temporal intelligence
+(When cycles are likely to complete)
+The combination of both is where a lot of the edge would potentially come from, because a human struggles to simultaneously track:
+* Monthly 
+* Weekly 
+* Daily 
+* H4 
+* H1 
+* M15 
+* M5 
+along with every open, high, low, completion state, and time elapsed. A machine can maintain all of that continuously without fatigue.
+
+
+ENGINE 8.0 UI ADDITION
+TEMPORAL CYCLE PANEL
+(Co-Pilot → Opportunities Panel)
+
+PURPOSE
+The trader should not need to mentally calculate where price sits inside:
+* Monthly 
+* Weekly 
+* Daily 
+* H4 
+* H1 
+cycles.
+The panel should visually show cycle position and completion.
+Not numbers.
+Not text.
+Visual relationships.
+
+LOCATION
+Inside:
+
+COPILOT PANEL
+
+↓
+
+OPPORTUNITIES
+
+↓
+
+TIME INTELLIGENCE
+
+
+DISPLAY FORMAT
+Five rows:
+
+MN
+WK
+D
+H4
+H1
+
+Each row represents that cycle.
+
+CYCLE BAR
+Represented by:
+
+LOW ---------------- OPEN ---------------- HIGH
+
+Current price shown by:
+
+LOW -------●-------- OPEN ---------------- HIGH
+
+or
+
+LOW ---------------- OPEN --------●-------- HIGH
+
+The dot moves dynamically.
+
+EXAMPLE
+Monthly
+
+MN
+
+L----------------O--------●---------H
+
+Meaning:
+Current price is above monthly open and nearer monthly highs.
+
+Weekly
+
+WK
+
+L---------●----------O---------------H
+
+Meaning:
+Current price below weekly open.
+Weekly high remains unfinished.
+
+Daily
+
+D
+
+L----------------O-------------●-----H
+
+Meaning:
+Near daily highs.
+Low already completed.
+
+H4
+
+H4
+
+L-------●---------O------------------H
+
+Meaning:
+Current retracement inside larger expansion.
+
+H1
+
+H1
+
+L--●-----O--------------------------H
+
+Meaning:
+Low-side sweep currently occurring.
+
+COLORING
+High completed:
+Green.
+Low completed:
+Red.
+Both complete:
+Grey.
+Current active side:
+Yellow.
+
+COMPLETION ICONS
+High completed:
+
+↑✓
+
+Low completed:
+
+↓✓
+
+Neither completed:
+
+↑?
+↓?
+
+Example:
+
+MN
+
+L-------------O---------●---------H
+
+↑?
+↓✓
+
+Meaning:
+Monthly low completed.
+Monthly high still sought.
+
+CYCLE STATE
+Display:
+
+OPENING
+
+EXPANDING
+
+MID CYCLE
+
+HIGH COMPLETE
+
+LOW COMPLETE
+
+DUAL COMPLETE
+
+TERMINAL
+
+Example:
+
+H1
+
+L---●------O----------------------H
+
+STATE
+
+OPENING
+
+
+TIME REMAINING
+Display:
+Example:
+
+MN
+12 days remaining
+
+WK
+3 days remaining
+
+D
+9 hours remaining
+
+H4
+2 hours remaining
+
+H1
+37 minutes remaining
+
+
+LIKELY SIDE
+Display:
+
+↑ HIGH FIRST
+
+↓ LOW FIRST
+
+BALANCED
+
+Example:
+
+H1
+
+LOW FIRST
+
+74%
+
+
+EXECUTION RELATION
+The H1 row receives a thicker border.
+Because H1 is execution timing.
+H4 row receives secondary emphasis.
+Because H4 controls H1.
+Daily controls H4.
+Weekly controls Daily.
+Monthly controls Weekly.
+
+NESTED RELATION VIEW
+Show arrows:
+
+MONTHLY
+↑
+
+WEEKLY
+↑
+
+DAILY
+↑
+
+H4
+↓
+
+H1
+↓
+
+SHORT TERM RETRACEMENT
+INSIDE LONG TERM EXPANSION
+
+
+ALTERNATIVE VISUAL
+Can be represented vertically:
+
+MN
+
+H
+│
+●
+│
+O
+│
+L
+
+
+WK
+
+H
+│
+│
+O
+│
+●
+L
+
+
+D
+
+H
+●
+│
+O
+│
+L
+
+This allows instant understanding of where price sits within each cycle.
+
+COMPLETION MATRIX
+Display:
+
+          HIGH     LOW
+
+MN         ?        ✓
+
+WK         ?        ✓
+
+D          ?        ✓
+
+H4         ?        ?
+
+H1         ✓        ?
+
+Meaning:
+Monthly still seeks highs.
+Weekly still seeks highs.
+Daily still seeks highs.
+H4 unresolved.
+H1 seeks lows.
+
+TEMPORAL STORY OUTPUT
+Below the diagrams:
+
+MONTHLY
+
+Low completed.
+High remains unfinished.
+
+WEEKLY
+
+Expansion remains active.
+
+DAILY
+
+Highs still sought.
+
+H4
+
+Retracement underway.
+
+H1
+
+Low-side completion likely.
+
+Likely sequence:
+
+H1 low
+↓
+H4 continuation
+↓
+Daily highs
+↓
+Weekly highs
+↓
+Monthly highs
+
+
+PRIMARY GOAL
+The trader should be able to glance at the Opportunities panel for two seconds and immediately understand:
+Where are we inside the Monthly cycle?
+Where are we inside the Weekly cycle?
+Where are we inside the Daily cycle?
+Is H4 correcting?
+Is H1 timing the entry?
+Which side of each cycle remains unfinished?
+without having to mentally reconstruct all five timeframes.
+This becomes Engine 8.0 Time Intelligence Visualization Layer, feeding execution timing and sitting inside the Co-Pilot Opportunities panel.
